@@ -30,20 +30,30 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 Record your plan here before editing code.
 
-- Presentation tier decision:
-- Logic tier decision:
-- Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+- Presentation tier decision: Use React 19 components and a shared API client to render loading, empty, success, and accessible error states for each capability.
+- Logic tier decision: Use explicit Express route handlers and TypeScript service functions, with deliberate 4xx responses for invalid input and missing resources.
+- Data tier decision: Use Mongoose schemas with required fields and stable seed upserts in MongoDB, preserving unrelated records and existing user data.
+- Activity tracking approach: Validate user and team ObjectIds and references, require a positive minute count and activity type, then store computed points and the creation timestamp.
+- Team management approach: Require a team name and mascot, validate optional member ObjectIds against existing users, and keep the members array.
+- Leaderboard approach: Aggregate activity points by team, resolve team names, sort descending by points, and assign 1-based ranks.
+- Workout suggestions approach: Match a seeded user by decoded email, use their recent activity or fitness goal to choose a matching workout focus, and include a reason.
 
 ## Test plan
 
 Record the commands you run and what each failure means.
 
 - Data-tier command: `npm run test:data --prefix octofit-tracker/backend`
+  - Result: 5/5 passing.
+  - Meaning: Confirms Mongoose validation and idempotent, non-destructive seed behavior.
 - API command: `npm run test:api --prefix octofit-tracker/backend`
+  - Result: 4/4 passing.
+  - Meaning: Confirms activity/team contracts, leaderboard ranking, workout matching, and 4xx invalid-input behavior.
 - Frontend command: `npm test --prefix octofit-tracker/frontend`
+  - Result: 15/15 passing.
+  - Meaning: Confirms route rendering and accessible loading, empty, success, and error states.
 - Backend build command: `npm run build --prefix octofit-tracker/backend`
+  - Result: Passing.
+  - Meaning: Confirms the backend TypeScript implementation compiles.
 - Frontend build command: `npm run build --prefix octofit-tracker/frontend`
+  - Result: Passing.
+  - Meaning: Confirms the React/TypeScript application and Vite production bundle compile.
