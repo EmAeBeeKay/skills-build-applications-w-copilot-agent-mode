@@ -11,6 +11,8 @@ describe('OctoFit data contract', () => {
     expect(error?.errors.name).toBeDefined();
     expect(error?.errors.email).toBeDefined();
     expect(error?.errors.fitnessGoal).toBeDefined();
+    const invalidEmail = new User({ name: 'Mona', email: 'not-an-email', fitnessGoal: 'endurance' }).validateSync();
+    expect(invalidEmail?.errors.email).toBeDefined();
   });
   it('requires teams to have a name, mascot, and members array', () => {
     const team = new Team({ name: 'Octocats', mascot: 'Mona', members: [] });
@@ -34,6 +36,15 @@ describe('OctoFit data contract', () => {
     expect(error?.errors.minutes).toBeDefined();
     expect(error?.errors.points).toBeDefined();
     expect(error?.errors.occurredAt).toBeDefined();
+    const zeroPointActivity = new Activity({
+      user: new mongoose.Types.ObjectId(),
+      team: new mongoose.Types.ObjectId(),
+      type: 'run',
+      minutes: 30,
+      points: 0,
+      occurredAt: new Date(),
+    }).validateSync();
+    expect(zeroPointActivity?.errors.points).toBeDefined();
   });
   it('defines workout suggestions with focus, duration, and difficulty', () => {
     const workout = new Workout({ title: 'Intervals' });
@@ -41,6 +52,13 @@ describe('OctoFit data contract', () => {
     expect(error?.errors.focus).toBeDefined();
     expect(error?.errors.minutes).toBeDefined();
     expect(error?.errors.difficulty).toBeDefined();
+    const zeroMinuteWorkout = new Workout({
+      title: 'Intervals',
+      focus: 'endurance',
+      minutes: 0,
+      difficulty: 'moderate',
+    }).validateSync();
+    expect(zeroMinuteWorkout?.errors.minutes).toBeDefined();
   });
 
   it('seeds representative data for all four capabilities idempotently', async () => {
@@ -99,6 +117,14 @@ describe('OctoFit data contract', () => {
       expect(first.activities).toBeGreaterThanOrEqual(3);
       expect(first.workouts).toBeGreaterThanOrEqual(3);
       await mongoose.connect(mongo.getUri());
+      expect(await User.countDocuments({ seedKey: 'demo:user:mona' })).toBe(1);
+      expect(await User.countDocuments({ seedKey: 'demo:user:hubot' })).toBe(1);
+      expect(await Team.countDocuments({ seedKey: 'demo:team:octocats' })).toBe(1);
+      expect(await Team.countDocuments({ seedKey: 'demo:team:robocats' })).toBe(1);
+      expect(await Activity.countDocuments({ seedKey: 'demo:activity:mona-run' })).toBe(1);
+      expect(await Activity.countDocuments({ seedKey: 'demo:activity:hubot-cycle' })).toBe(1);
+      expect(await Workout.countDocuments({ seedKey: 'demo:workout:intervals' })).toBe(1);
+      expect(await Workout.countDocuments({ seedKey: 'demo:workout:strength-circuit' })).toBe(1);
       const seededMona = await User.findOne({ email: 'mona@example.com' });
       const seededTeam = await Team.findOne({ name: 'Octocats' });
       const retainedPreviousTeam = await Team.findById(previousTeam._id);
