@@ -34,7 +34,7 @@ export async function createActivity(input: unknown) {
 
 export async function listTeams() {
   return Team.find().lean();
-} //test//
+} //test1//
 
 export async function createTeam(input: unknown) {
   if (!input || typeof input !== 'object') throw httpError(400, 'Invalid team');
